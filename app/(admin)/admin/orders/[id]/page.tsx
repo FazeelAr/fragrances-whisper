@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { formatPrice } from "@/src/lib/utils";
 import { ORDER_STATUS_LABELS } from "@/src/lib/constants";
 import Link from "next/link";
-import { ArrowLeft, MapPin, CreditCard, User } from "lucide-react";
+import { ArrowLeft, MapPin, CreditCard, User, Receipt, ExternalLink } from "lucide-react";
 import OrderStatusUpdater from "@/src/features/orders/components/OrderStatusUpdater";
 
 interface OrderDetailPageProps {
@@ -25,6 +25,12 @@ export default async function AdminOrderDetailPage({ params }: OrderDetailPagePr
   if (!order) notFound();
 
   const shippingAddr = order.shippingAddress as any;
+  const rawReceipt = (order as any).paymentReceiptUrl as string | null | undefined;
+  const receiptUrl = rawReceipt
+    ? rawReceipt.startsWith("http")
+      ? rawReceipt
+      : `/api/receipts/${order.orderNumber}`
+    : null;
 
   return (
     <div className="space-y-6">
@@ -171,6 +177,54 @@ export default async function AdminOrderDetailPage({ params }: OrderDetailPagePr
               <p><span className="text-stone-400">Status:</span> {order.paymentStatus}</p>
               {order.payfastTransactionId && (
                 <p><span className="text-stone-400">PayFast ID:</span> <code className="text-xs bg-stone-100 px-1.5 py-0.5 rounded">{order.payfastTransactionId}</code></p>
+              )}
+            </div>
+
+            {/* Uploaded Receipt Card */}
+            <div className="pt-3 border-t border-stone-100">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs font-semibold uppercase tracking-wider text-stone-500 flex items-center gap-1.5">
+                  <Receipt className="h-3.5 w-3.5 text-stone-400" />
+                  Uploaded Receipt
+                </span>
+                {receiptUrl && (
+                  <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                    Attached
+                  </span>
+                )}
+              </div>
+
+              {receiptUrl ? (
+                <div className="space-y-2">
+                  <a
+                    href={receiptUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block group relative rounded-lg border border-stone-200 overflow-hidden bg-stone-50 aspect-video hover:opacity-95 transition-opacity"
+                  >
+                    <img
+                      src={receiptUrl}
+                      alt={`Receipt for order ${order.orderNumber}`}
+                      className="w-full h-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-stone-900/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-medium gap-1">
+                      <span>View Full Image</span>
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </div>
+                  </a>
+                  <a
+                    href={receiptUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-xs text-amber-800 hover:text-amber-900 font-medium inline-flex items-center gap-1"
+                  >
+                    Open original in new tab <ExternalLink className="h-3 w-3" />
+                  </a>
+                </div>
+              ) : (
+                <p className="text-xs text-stone-400 italic bg-stone-50 p-2.5 rounded-lg border border-dashed border-stone-200">
+                  No payment receipt uploaded by customer yet.
+                </p>
               )}
             </div>
           </div>

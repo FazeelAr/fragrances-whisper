@@ -2,7 +2,7 @@ import { db } from "@/src/lib/db";
 import { formatPrice } from "@/src/lib/utils";
 import { ORDER_STATUS_LABELS } from "@/src/lib/constants";
 import Link from "next/link";
-import { Eye, Package } from "lucide-react";
+import { Eye, Package, Receipt } from "lucide-react";
 
 export default async function AdminOrdersPage() {
   const orders = await db.order.findMany({
@@ -87,6 +87,20 @@ export default async function AdminOrdersPage() {
                         {order.paymentStatus}
                       </span>
                       <div className="text-xs text-stone-400 mt-0.5">{order.paymentMethod}</div>
+                      {(order as any).paymentReceiptUrl && (
+                        <a
+                          href={
+                            (order as any).paymentReceiptUrl.startsWith("http")
+                              ? (order as any).paymentReceiptUrl
+                              : `/api/receipts/${order.orderNumber}`
+                          }
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 hover:text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200"
+                        >
+                          <Receipt className="h-3 w-3 text-emerald-600" /> Receipt
+                        </a>
+                      )}
                     </td>
                     <td className="px-5 py-4">
                       <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${statusColors[order.status] || "bg-gray-100 text-gray-700"}`}>

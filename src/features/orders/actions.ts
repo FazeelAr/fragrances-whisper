@@ -8,6 +8,7 @@ import { clearCart } from "@/src/features/cart/actions";
 import { checkoutSchema, type CheckoutInput } from "./schema";
 import { generateOrderNumber } from "@/src/lib/utils";
 import { initiatePayfastPayment } from "@/src/features/payments/payfast/client";
+import { uploadPaymentReceipt } from "@/src/lib/cloudinary";
 import { revalidatePath } from "next/cache";
 
 export async function placeOrder(data: CheckoutInput) {
@@ -155,5 +156,68 @@ export async function placeOrder(data: CheckoutInput) {
   } catch (error: any) {
     console.error("placeOrder error:", error);
     return { success: false, error: "An unexpected error occurred while placing your order." };
+  }
+}
+
+export async function uploadOrderReceiptAction(orderNumber: string, fileBase64: string) {
+  try {
+    if (!orderNumber || !fileBase64) {
+      return { success: false, error: "Missing order number or receipt file." };
+    }
+
+    const order = await db.order.findUnique({
+      where: { orderNumber },
+      select: { id: true, orderNumber: true },
+    });
+
+    if (!order) {
+      return { success: false, error: "Order not found." };
+    }
+
+    let finalReceiptUrl = "";
+
+    // 1. Attempt Cloudinary upload
+    try {
+      const uploadRes = await uploadPaymentReceipt(fileBase64, orderNumber);
+      if (uploadRes?.url) {
+        finalReceiptUrl = uploadRes.url;
+      }
+    } catch (cloudinaryErr: any) {
+      console.warn("Cloudinary upload unavailable or restricted, saving receipt directly to database:", cloudinaryErr.message);
+    }
+
+    // 2. If Cloudinary failed (e.g. 403 missing permissions), store in database and serve via API route
+    if (!finalReceiptUrl) {
+      const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+      await db.order.update({
+        where: { orderNumber },
+        data: {
+          paymentReceiptUrl: fileBase64,
+        },
+      });
+      finalReceiptUrl = `${appUrl}/api/receipts/${orderNumber}`;
+    } else {
+      await db.order.update({
+        where: { orderNumber },
+        data: {
+          paymentReceiptUrl: finalReceiptUrl,
+        },
+      });
+    }
+
+    revalidatePath(`/checkout/success`);
+    revalidatePath(`/admin/orders`);
+    revalidatePath(`/admin/orders/${order.id}`);
+
+    return {
+      success: true,
+      receiptUrl: finalReceiptUrl,
+    };
+  } catch (error: any) {
+    console.error("uploadOrderReceiptAction error:", error);
+    return {
+      success: false,
+      error: error.message || "Failed to upload receipt. Please try again or send via WhatsApp.",
+    };
   }
 }

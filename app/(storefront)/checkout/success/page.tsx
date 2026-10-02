@@ -48,6 +48,11 @@ export default async function SuccessPage({ searchParams }: SuccessPageProps) {
 
   const rawTotal = order ? Number(order.total) : 0;
   const totalFormatted = order ? formatPrice(order.total.toString()) : "Calculating...";
+  const initialReceiptUrl = order?.paymentReceiptUrl
+    ? order.paymentReceiptUrl.startsWith("http")
+      ? order.paymentReceiptUrl
+      : `/api/receipts/${orderNumber}`
+    : null;
 
   return (
     <div className="flex-grow flex items-center justify-center py-16 px-4 bg-stone-50/50">
@@ -93,6 +98,7 @@ export default async function SuccessPage({ searchParams }: SuccessPageProps) {
               customerPhone={customerPhone}
               shippingAddress={shippingAddress}
               items={items}
+              initialReceiptUrl={initialReceiptUrl}
             />
           )}
         </div>

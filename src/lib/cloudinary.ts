@@ -23,6 +23,17 @@ export async function uploadProductImage(
   return { url: result.secure_url, publicId: result.public_id };
 }
 
+export async function uploadPaymentReceipt(
+  fileBase64: string,
+  orderNumber: string
+): Promise<{ url: string; publicId: string }> {
+  const result = await cloudinary.uploader.upload(fileBase64, {
+    folder: `fragrance-whisper/receipts/${orderNumber}`,
+    resource_type: "auto",
+  });
+  return { url: result.secure_url, publicId: result.public_id };
+}
+
 export async function deleteProductImage(publicId: string): Promise<void> {
   await cloudinary.uploader.destroy(publicId);
 }

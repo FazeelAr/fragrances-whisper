@@ -7,26 +7,35 @@ import { Sparkles, ArrowRight } from "lucide-react";
 export const revalidate = 3600; // Cache homepage for 1 hour
 
 export default async function Homepage() {
-  const [categoriesData, featuredProductsData] = await Promise.all([
-    db.category.findMany({
-      orderBy: { name: "asc" },
-      include: {
-        _count: { select: { products: true } },
-        products: {
-          where: { isPublished: true },
-          include: { images: true },
-          orderBy: { createdAt: "desc" },
-          take: 8,
+  let categoriesData: any[] = [];
+  let featuredProductsData: any[] = [];
+
+  try {
+    const [cData, pData] = await Promise.all([
+      db.category.findMany({
+        orderBy: { name: "asc" },
+        include: {
+          _count: { select: { products: true } },
+          products: {
+            where: { isPublished: true },
+            include: { images: true },
+            orderBy: { createdAt: "desc" },
+            take: 8,
+          },
         },
-      },
-    }),
-    db.product.findMany({
-      where: { isPublished: true },
-      include: { images: true },
-      orderBy: { createdAt: "desc" },
-      take: 8,
-    }),
-  ]);
+      }),
+      db.product.findMany({
+        where: { isPublished: true },
+        include: { images: true },
+        orderBy: { createdAt: "desc" },
+        take: 8,
+      }),
+    ]);
+    categoriesData = cData;
+    featuredProductsData = pData;
+  } catch (error) {
+    console.error("Homepage database fetch error:", error);
+  }
 
   const serializeProduct = (product: any) => ({
     ...product,
