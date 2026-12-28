@@ -1,6 +1,6 @@
 import { getCartItemCount } from "@/src/features/cart/queries";
 import Link from "next/link";
-import { ShoppingBag } from "lucide-react";
+import { ShoppingCart } from "lucide-react";
 
 export default async function CartIcon() {
   const itemCount = await getCartItemCount();
@@ -8,14 +8,12 @@ export default async function CartIcon() {
   return (
     <Link
       href="/cart"
-      className="relative group -m-2 flex items-center p-2 text-neutral-700 hover:text-amber-600 transition-colors"
+      className="relative group -m-1 flex items-center p-1.5 text-[#2A231E] hover:text-[#A88046] transition-colors"
     >
-      <ShoppingBag className="h-6 w-6 flex-shrink-0" />
-      {itemCount > 0 && (
-        <span className="absolute -top-1 -right-1 h-4 w-4 flex items-center justify-center rounded-full bg-amber-600 text-[10px] font-bold text-white">
-          {itemCount > 9 ? "9+" : itemCount}
-        </span>
-      )}
+      <ShoppingCart className="h-5 w-5 stroke-[1.6] flex-shrink-0" />
+      <span className="absolute -top-0.5 -right-0.5 h-4 min-w-[16px] px-1 flex items-center justify-center rounded-full bg-[#1A1613] text-[10px] font-semibold text-[#FAF5EF]">
+        {itemCount > 9 ? "9+" : itemCount}
+      </span>
       <span className="sr-only">Cart ({itemCount})</span>
     </Link>
   );

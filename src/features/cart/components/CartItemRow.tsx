@@ -11,6 +11,7 @@ interface CartItemRowProps {
     id: string;
     quantity: number;
     priceAtAdd: string;
+    customization?: string;
     product: {
       id: string;
       name: string;
@@ -72,6 +73,11 @@ export default function CartItemRow({ item }: CartItemRowProps) {
             </p>
             <p className="text-sm font-serif font-medium text-stone-900">{item.product.name}</p>
             <p className="text-xs text-stone-500 mt-0.5">{item.product.volumeMl}ml</p>
+            {item.customization && (
+              <p className="mt-1.5 inline-block rounded-md bg-[#FAF5EF] border border-[#E8DDD0] px-2 py-1 text-[11px] text-[#6B4E23]">
+                <span className="font-semibold">Customized:</span> {item.customization}
+              </p>
+            )}
           </div>
           <p className="text-sm font-bold text-stone-900 whitespace-nowrap">
             {formatPrice(lineTotal)}

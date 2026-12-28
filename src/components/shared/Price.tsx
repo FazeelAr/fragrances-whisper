@@ -21,11 +21,11 @@ export default function Price({
 
   return (
     <div className={`flex items-center gap-2 ${className}`}>
-      <span className={`font-medium text-neutral-900 ${sizeClasses[size]}`}>
+      <span className={`font-semibold text-[#1A1613] ${sizeClasses[size]}`}>
         {formatPrice(amount)}
       </span>
       {compareAtPrice && (
-        <span className="text-sm text-neutral-400 line-through">
+        <span className="text-xs text-[#9C8D7E] line-through">
           {formatPrice(compareAtPrice)}
         </span>
       )}

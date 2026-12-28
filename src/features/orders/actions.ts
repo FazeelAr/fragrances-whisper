@@ -61,7 +61,9 @@ export async function placeOrder(data: CheckoutInput) {
 
       orderItemsData.push({
         productId: product.id,
-        productName: product.name,
+        productName: item.customization
+          ? `${product.name} [Custom: ${item.customization}]`
+          : product.name,
         productImage: primaryImage,
         quantity: item.quantity,
         unitPrice: Number(product.price),

@@ -8,6 +8,7 @@ export const CART_COOKIE = "fw_cart";
 export interface CookieCartItem {
   productId: string;
   quantity: number;
+  customization?: string;
 }
 
 export interface CartItemProduct {
@@ -25,6 +26,7 @@ export interface CartItemWithProduct {
   productId: string;
   quantity: number;
   priceAtAdd: Prisma.Decimal;
+  customization?: string;
   product: CartItemProduct;
 }
 
@@ -97,6 +99,7 @@ export async function getCartWithItems(
       productId: product.id,
       quantity: Math.min(cookieItem.quantity, product.stock),
       priceAtAdd: product.price,
+      customization: cookieItem.customization,
       product: {
         id: product.id,
         name: product.name,

@@ -3,8 +3,9 @@
 import { useState, useTransition } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Loader2, ShieldCheck } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { STORE_NAME } from "@/src/lib/constants";
+import BrandLogo from "@/src/components/shared/BrandLogo";
 
 export default function LoginForm() {
   const router = useRouter();
@@ -46,8 +47,8 @@ export default function LoginForm() {
   return (
     <div className="w-full max-w-md space-y-8 bg-white p-8 border border-stone-100 rounded-xl shadow-sm">
       <div className="text-center">
-        <div className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-amber-50 text-amber-700 mb-4 border border-amber-200/50">
-          <ShieldCheck className="h-6 w-6" />
+        <div className="flex justify-center mb-4">
+          <BrandLogo compact />
         </div>
         <h2 className="text-2xl font-serif font-bold text-stone-900 tracking-tight">Admin Portal</h2>
         <p className="mt-1.5 text-xs text-stone-500 font-sans">

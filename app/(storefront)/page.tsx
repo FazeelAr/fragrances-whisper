@@ -1,187 +1,226 @@
 import Link from "next/link";
 import Image from "next/image";
 import { db } from "@/src/lib/db";
-import ProductTabs from "@/src/features/products/components/ProductTabs";
-import { Sparkles, ArrowRight } from "lucide-react";
+import BestSellersCarousel, {
+  type CarouselProduct,
+} from "@/src/features/products/components/BestSellersCarousel";
+import FeaturedPerfumeSlider, {
+  type SliderProduct,
+} from "@/src/features/products/components/FeaturedPerfumeSlider";
+import { THIRTY_ML_NOTE } from "@/src/lib/constants";
+import {
+  ArrowRight,
+  Gem,
+  Truck,
+  ShieldCheck,
+  Headphones,
+  Info,
+  Droplets,
+} from "lucide-react";
 
-export const revalidate = 3600; // Cache homepage for 1 hour
+export const revalidate = 3600;
 
 export default async function Homepage() {
-  let categoriesData: any[] = [];
-  let featuredProductsData: any[] = [];
+  let allProductsData: any[] = [];
+  let thirtyMlProductsData: any[] = [];
 
   try {
-    const [cData, pData] = await Promise.all([
-      db.category.findMany({
-        orderBy: { name: "asc" },
-        include: {
-          _count: { select: { products: true } },
-          products: {
-            where: { isPublished: true },
-            include: { images: true },
-            orderBy: { createdAt: "desc" },
-            take: 8,
-          },
-        },
-      }),
+    const [featured, thirtyMl] = await Promise.all([
       db.product.findMany({
         where: { isPublished: true },
+        include: { images: true },
+        orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
+        take: 10,
+      }),
+      db.product.findMany({
+        where: { isPublished: true, volumeMl: 30 },
         include: { images: true },
         orderBy: { createdAt: "desc" },
         take: 8,
       }),
     ]);
-    categoriesData = cData;
-    featuredProductsData = pData;
+    allProductsData = featured;
+    thirtyMlProductsData = thirtyMl;
   } catch (error) {
     console.error("Homepage database fetch error:", error);
   }
 
-  const serializeProduct = (product: any) => ({
-    ...product,
+  const serializeProduct = (product: any): CarouselProduct => ({
+    id: product.id,
+    name: product.name,
+    slug: product.slug,
     price: product.price.toString(),
     compareAtPrice: product.compareAtPrice?.toString() ?? null,
+    volumeMl: product.volumeMl,
+    stock: product.stock,
+    images: product.images,
   });
 
-  const categories = categoriesData.map(cat => ({
-    id: cat.id,
-    name: cat.name,
-    slug: cat.slug,
-    imageUrl: cat.imageUrl,
-    _count: cat._count,
-    products: cat.products.map(serializeProduct),
+  const bestSellers = allProductsData.map(serializeProduct);
+  const thirtyMlProducts = thirtyMlProductsData.map(serializeProduct);
+  const sliderProducts: SliderProduct[] = allProductsData.slice(0, 4).map((p: any) => ({
+    ...serializeProduct(p),
+    description: p.description,
+    gender: p.gender,
+    fragranceNotes: p.fragranceNotes,
   }));
 
-  const allProducts = featuredProductsData.map(serializeProduct);
+  const collectionCards = [
+    {
+      title: "Men's",
+      subtitle: "Fragrances",
+      href: "/products?gender=MALE",
+      image: "/images/col-mens.jpg",
+    },
+    {
+      title: "Women's",
+      subtitle: "Fragrances",
+      href: "/products?gender=FEMALE",
+      image: "/images/col-womens.jpg",
+    },
+    {
+      title: "Unisex",
+      subtitle: "Fragrances",
+      href: "/products?gender=UNISEX",
+      image: "/images/col-unisex.jpg",
+    },
+    {
+      title: "Premium",
+      subtitle: "Collection",
+      href: "/products?sort=featured",
+      image: "/images/col-premium.jpg",
+    },
+    {
+      title: "Gift Sets",
+      subtitle: "/ Tester Box",
+      href: "/categories/gift-sets-tester-box",
+      image: "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&q=80&w=600",
+    },
+  ];
+
+  const trustItems = [
+    { icon: Gem, line1: "Premium Quality", line2: "Guaranteed" },
+    { icon: Truck, line1: "Free Delivery", line2: "All Over Pakistan" },
+    { icon: ShieldCheck, line1: "7 Days", line2: "Money-Back Warranty" },
+    { icon: Headphones, line1: "Dedicated Support", line2: "" },
+  ];
 
   return (
-    <div className="flex flex-col min-h-screen">
-      {/* Hero Section */}
-      <section className="relative bg-gradient-to-b from-stone-100/80 via-amber-50/20 to-white py-16 sm:py-24 lg:py-28 px-4 sm:px-6 lg:px-8 border-b border-neutral-150 overflow-hidden">
-        {/* Ambient subtle background glow */}
-        <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#d97706_1px,transparent_1px)] [background-size:20px_20px]"></div>
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-amber-200/30 rounded-full blur-3xl pointer-events-none"></div>
+    <div className="flex flex-col min-h-screen bg-[#FAF5EF]">
+      {/* Hero Banner (compact width & height) */}
+      <section className="mx-auto max-w-7xl w-full px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6">
+        <div className="relative w-full overflow-hidden rounded-2xl border border-[#E8DDD0] bg-[#E9DCCE] shadow-sm min-h-[250px] sm:min-h-[290px] lg:min-h-[340px] flex items-center">
+          <Image
+            src="/images/hero-banner.jpg"
+            alt="Fragrances Whisper signature perfume bottle on champagne silk with burgundy roses"
+            fill
+            priority
+            sizes="(max-width: 1280px) 100vw, 1280px"
+            className="object-cover object-left"
+          />
+          {/* Gentle right-side vignette so overlaid text is always crisp */}
+          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-[#F0E4D7]/40 to-[#EFE2D3]/90" />
 
-        <div className="relative max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-            {/* Left Content Column */}
-            <div className="lg:col-span-7 text-center lg:text-left flex flex-col items-center lg:items-start">
-              <div className="inline-flex items-center gap-2 rounded-full bg-amber-50 border border-amber-200/60 px-3.5 py-1 text-xs font-semibold tracking-wider text-amber-900 uppercase mb-6 shadow-xs">
-                <Sparkles className="h-3.5 w-3.5 text-amber-600" />
-                <span>Artisanal Perfumery • Pure Concentrates</span>
+          <div className="relative z-10 w-full px-5 sm:px-8 lg:px-12 py-8 sm:py-10">
+            <div className="ml-auto max-w-md lg:max-w-lg text-center">
+              <div className="flex items-center justify-center gap-2.5 mb-1.5">
+                <span className="hidden sm:block h-px w-8 bg-[#5C4E41]/60" />
+                <p className="text-[10px] sm:text-[11px] font-medium tracking-[0.26em] uppercase text-[#2A231E]">
+                  Where Every Fragrance
+                </p>
+                <span className="hidden sm:block h-px w-8 bg-[#5C4E41]/60" />
               </div>
 
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-serif tracking-tight text-stone-900 leading-[1.15] mb-6">
-                Whisper Your Presence <br />
-                <span className="italic font-normal text-amber-800">Without Saying a Word</span>
+              <h1 className="font-script text-4xl sm:text-5xl lg:text-[62px] leading-[1.08] text-[#14110E] mb-2.5 drop-shadow-[0_1px_1px_rgba(255,255,255,0.4)]">
+                Whispers a Story
               </h1>
 
-              <p className="max-w-xl text-base sm:text-lg text-stone-600 leading-relaxed font-sans mb-8">
-                Immerse yourself in our signature collection of long-lasting Eau de Parfums, light Eau de Toilettes, traditional non-alcoholic Attars, and luxury gift sets crafted for the scent connoisseur.
+              <p className="mx-auto max-w-sm text-xs sm:text-sm text-[#2A231E] font-serif leading-relaxed mb-5">
+                Discover our luxurious collection of signature scents crafted for every mood, every moment.
               </p>
 
-              <div className="flex flex-wrap gap-4 justify-center lg:justify-start mb-10">
-                <Link
-                  href="/products"
-                  className="inline-flex items-center justify-center gap-2 rounded-md bg-stone-900 px-7 py-3.5 text-sm font-semibold text-white hover:bg-stone-800 transition-all shadow-lg shadow-stone-950/15 hover:shadow-xl active:scale-[0.99]"
-                >
-                  Shop All Fragrances
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-                <a
-                  href="#categories"
-                  className="inline-flex items-center justify-center rounded-md border border-stone-300 bg-white px-6 py-3.5 text-sm font-medium text-stone-700 hover:bg-stone-50 transition-colors shadow-xs"
-                >
-                  Explore Categories
-                </a>
-              </div>
-
-              {/* Trust Badges */}
-              <div className="grid grid-cols-3 gap-4 pt-6 border-t border-stone-200/80 w-full max-w-lg text-center lg:text-left">
-                <div>
-                  <span className="block text-lg font-serif font-bold text-stone-900">100%</span>
-                  <span className="text-xs text-stone-500 font-sans">Pure Extracts</span>
-                </div>
-                <div>
-                  <span className="block text-lg font-serif font-bold text-stone-900">Up to 18h</span>
-                  <span className="text-xs text-stone-500 font-sans">Long-Lasting Sillage</span>
-                </div>
-                <div>
-                  <span className="block text-lg font-serif font-bold text-stone-900">Nationwide</span>
-                  <span className="text-xs text-stone-500 font-sans">Swift Delivery</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Right Picture Column */}
-            <div className="lg:col-span-5 flex justify-center">
-              <div className="relative w-full max-w-md sm:max-w-lg">
-                {/* Decorative Amber Aura */}
-                <div className="absolute -inset-4 bg-gradient-to-tr from-amber-500/20 via-amber-300/20 to-stone-400/10 rounded-3xl blur-2xl -z-10 transform rotate-1"></div>
-
-                {/* Picture Container */}
-                <div className="relative overflow-hidden rounded-2xl border border-stone-200/80 bg-stone-900 shadow-2xl shadow-stone-950/20 aspect-[4/3] group">
-                  <Image
-                    src="/hero-perfume.jpg"
-                    alt="Artisanal Luxury Perfume Bottle with warm golden amber glass"
-                    fill
-                    priority
-                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 500px"
-                    className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
-                  />
-                  {/* Subtle Gradient Overlays for Depth */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-stone-950/60 via-transparent to-black/10 pointer-events-none"></div>
-
-                  {/* Floating Luxury Tag */}
-                  <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between pointer-events-none">
-                    <div className="rounded-lg bg-black/60 backdrop-blur-md border border-white/15 px-3.5 py-2 text-white shadow-lg">
-                      <p className="text-[10px] uppercase tracking-widest text-amber-300 font-bold">Signature Series</p>
-                      <p className="text-xs font-serif italic text-stone-100">Ambre Étoilé • Artisanal Parfum</p>
-                    </div>
-                    <div className="hidden sm:block rounded-full bg-white/90 backdrop-blur-md px-3 py-1 text-[11px] font-semibold text-stone-900 shadow-md">
-                      Handcrafted
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <Link
+                href="/products"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#1A1613] px-6 py-2.5 text-[11px] font-semibold tracking-[0.16em] uppercase text-[#FAF5EF] hover:bg-[#2F2822] transition-all shadow-md"
+              >
+                Shop Now <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Featured Categories */}
-      <section id="categories" className="py-20 bg-white px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-serif tracking-tight text-stone-900 mb-3">Shop by Category</h2>
-            <p className="text-stone-500 font-sans">Find your perfect perfume concentration or style</p>
+      {/* Auto-Sliding Spotlight Perfume Slider (directly after Hero) */}
+      {sliderProducts.length > 0 && (
+        <section className="py-6 sm:py-8 px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-7xl">
+            <FeaturedPerfumeSlider products={sliderProducts} />
+          </div>
+        </section>
+      )}
+
+      {/* Trust Strip */}
+      <section className="w-full bg-[#FDFBF8] border-y border-[#E8DDD0]">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-5">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-0 lg:divide-x lg:divide-[#E8DDD0]">
+            {trustItems.map((item, idx) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={idx}
+                  className="flex items-center justify-center gap-3 px-4"
+                >
+                  <Icon className="h-6 w-6 text-[#1A1613] stroke-[1.5] shrink-0" />
+                  <div className="text-left leading-tight">
+                    <p className="text-xs sm:text-[13px] font-medium text-[#1A1613]">
+                      {item.line1}
+                    </p>
+                    {item.line2 && (
+                      <p className="text-xs sm:text-[13px] text-[#5C4E41]">
+                        {item.line2}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Our Collections (5 Cards) */}
+      <section id="collections" className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl">
+          <div className="flex items-center justify-center gap-4 mb-8">
+            <span className="h-px w-12 sm:w-20 bg-[#C9B7A1]" />
+            <h2 className="font-serif text-xl sm:text-2xl font-medium tracking-[0.2em] uppercase text-[#1A1613]">
+              Our Collections
+            </h2>
+            <span className="h-px w-12 sm:w-20 bg-[#C9B7A1]" />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {categories.map((category) => (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-4">
+            {collectionCards.map((card) => (
               <Link
-                key={category.id}
-                href={`/categories/${category.slug}`}
-                className="group relative flex flex-col justify-end overflow-hidden rounded-lg bg-stone-100 aspect-[4/3] p-6 hover:shadow-xl transition-all"
+                key={card.title}
+                href={card.href}
+                className="group relative aspect-[1/1.05] overflow-hidden rounded-xl bg-[#1A1613] shadow-sm hover:shadow-xl transition-all"
               >
-                {category.imageUrl ? (
-                  <Image
-                    src={category.imageUrl}
-                    alt={category.name}
-                    fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-500"
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                  />
-                ) : (
-                  <div className="absolute inset-0 bg-gradient-to-t from-stone-950/40 to-stone-50/5"></div>
-                )}
-                <div className="absolute inset-0 bg-gradient-to-t from-stone-950/65 via-stone-950/20 to-transparent"></div>
-                <div className="relative">
-                  <h3 className="text-lg font-serif text-white mb-1 group-hover:text-amber-400 transition-colors">
-                    {category.name}
-                  </h3>
-                  <p className="text-xs text-stone-300 font-sans flex items-center gap-1">
-                    {category._count.products} Products <ArrowRight className="h-3 w-3" />
+                <Image
+                  src={card.image}
+                  alt={`${card.title} ${card.subtitle}`.trim()}
+                  fill
+                  className="object-cover transition-transform duration-700 group-hover:scale-105"
+                  sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#14110E]/85 via-[#14110E]/15 to-transparent" />
+                <div className="absolute bottom-3.5 left-3.5 right-3.5 text-[#FAF5EF]">
+                  <p className="font-serif text-base sm:text-lg leading-tight font-medium">
+                    {card.title}
+                  </p>
+                  <p className="font-serif text-sm sm:text-[15px] leading-tight inline-flex items-center gap-1.5 text-[#EAE1D5] group-hover:text-[#D6B47C] transition-colors">
+                    {card.subtitle || "Explore"}
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
                   </p>
                 </div>
               </Link>
@@ -190,36 +229,93 @@ export default async function Homepage() {
         </div>
       </section>
 
-      {/* Featured Products */}
-      <section className="py-20 bg-stone-50 px-4 sm:px-6 lg:px-8 border-t border-b border-stone-100">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between mb-12">
-            <div>
-              <h2 className="text-3xl font-serif tracking-tight text-stone-900 mb-3">Our Signature Collection</h2>
-              <p className="text-stone-500 font-sans">Handpicked exquisite scents crafted to perfection</p>
-            </div>
-            <Link
-              href="/products?sort=featured"
-              className="mt-4 sm:mt-0 inline-flex items-center gap-1 text-sm font-semibold text-amber-700 hover:text-amber-800 transition-colors"
-            >
-              View Featured Grid <ArrowRight className="h-4 w-4" />
-            </Link>
+      {/* Best Sellers Carousel */}
+      <section className="py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl">
+          <div className="flex items-center justify-center gap-4 mb-8">
+            <span className="h-px w-12 sm:w-20 bg-[#C9B7A1]" />
+            <h2 className="font-serif text-xl sm:text-2xl font-medium tracking-[0.2em] uppercase text-[#1A1613]">
+              Best Sellers
+            </h2>
+            <span className="h-px w-12 sm:w-20 bg-[#C9B7A1]" />
           </div>
 
-          <ProductTabs allProducts={allProducts} categories={categories} />
+          <BestSellersCarousel products={bestSellers} />
         </div>
       </section>
 
-      {/* Brand Story */}
-      <section className="py-24 bg-white text-center px-4 sm:px-6 lg:px-8">
-        <div className="max-w-3xl mx-auto">
-          <h2 className="text-2xl sm:text-3xl font-serif text-stone-900 mb-6 italic">
-            "Scent is the most intense form of memory."
-          </h2>
-          <p className="text-stone-600 font-sans leading-relaxed text-base mb-8">
-            Fragrance Whisper was founded to bring luxurious, deep-scented oriental notes and light fresh western accords to Pakistani fragrance enthusiasts. By working directly with master distillers and perfumers, we bottle the purest oils to give you a long-lasting olfactory experience that stays with you.
-          </p>
-          <div className="h-px w-24 bg-amber-500 mx-auto"></div>
+      {/* Separate 30ml Section */}
+      <section
+        id="thirty-ml"
+        className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 bg-[#F4ECE1]/60 border-y border-[#E8DDD0] mt-8"
+      >
+        <div className="mx-auto max-w-7xl">
+          <div className="flex flex-col items-center text-center mb-8">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#8E6932] mb-2">
+              <Droplets className="h-3.5 w-3.5" />
+              Travel &amp; Everyday Edition
+            </span>
+
+            <div className="flex items-center justify-center gap-4 mb-4">
+              <span className="h-px w-10 sm:w-16 bg-[#C9B7A1]" />
+              <h2 className="font-serif text-xl sm:text-2xl font-medium tracking-[0.2em] uppercase text-[#1A1613]">
+                30ml Collection
+              </h2>
+              <span className="h-px w-10 sm:w-16 bg-[#C9B7A1]" />
+            </div>
+
+            {/* Required 30ml bottle consistency note */}
+            <div className="max-w-2xl rounded-xl border border-[#DFCEB6] bg-[#FDFBF8] px-4 py-3 text-xs sm:text-sm text-[#4A3F35] flex items-center gap-2.5 shadow-xs">
+              <Info className="h-4 w-4 text-[#B88B4A] shrink-0" />
+              <span>{THIRTY_ML_NOTE}</span>
+            </div>
+          </div>
+
+          {thirtyMlProducts.length > 0 ? (
+            <BestSellersCarousel products={thirtyMlProducts} />
+          ) : (
+            <div className="rounded-2xl border border-dashed border-[#D5C5B2] bg-[#FDFBF8] p-8 sm:p-10 text-center max-w-2xl mx-auto">
+              <Droplets className="h-8 w-8 text-[#B88B4A] mx-auto mb-3" />
+              <p className="font-serif text-xl text-[#1A1613] mb-2">
+                30ml Editions Coming Soon
+              </p>
+              <p className="text-sm text-[#5C4E41] font-sans mb-6">
+                All scents in our upcoming 30ml range will be bottled in the same uniform 30ml bottle design and shape. Browse our full collection in the meantime.
+              </p>
+              <Link
+                href="/products"
+                className="inline-flex items-center gap-2 rounded-full bg-[#1A1613] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#FAF5EF] hover:bg-[#2F2822] transition-colors"
+              >
+                Explore All Fragrances <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Bottom Dark Promo Banner (separated from footer, no duplicate logo) */}
+      <section className="mx-auto max-w-7xl w-full px-4 sm:px-6 lg:px-8 my-12">
+        <div className="relative w-full overflow-hidden rounded-2xl bg-[#14110E] shadow-lg">
+          <Image
+            src="/images/col-unisex.jpg"
+            alt="Luxury dark gold fragrance backdrop"
+            fill
+            sizes="(max-width: 1280px) 100vw, 1280px"
+            className="object-cover object-right opacity-30"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#14110E] via-[#14110E]/85 to-[#1D150D]/70" />
+          <div className="relative z-10 px-6 sm:px-10 lg:px-14 py-10 sm:py-12 flex flex-col sm:flex-row items-center justify-between gap-6">
+            <p className="font-script text-4xl sm:text-5xl text-[#F2E7D5] text-center sm:text-left tracking-wide">
+              Luxury in Every Spray
+            </p>
+
+            <Link
+              href="/products"
+              className="shrink-0 inline-flex items-center gap-2 rounded-md border border-[#C49B5F]/70 bg-[#14110E]/60 px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-[#FAF5EF] hover:bg-[#C49B5F] hover:text-[#14110E] transition-all"
+            >
+              Shop the Collection <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
         </div>
       </section>
     </div>

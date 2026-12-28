@@ -40,17 +40,17 @@ async function main() {
 
   // Create Categories
   const categoriesData = [
-    { name: 'Eau de Parfum', slug: 'eau-de-parfum', description: 'Long-lasting fragrances with high concentration of perfume oils.' },
-    { name: 'Eau de Toilette', slug: 'eau-de-toilette', description: 'Fresh, light, and perfect for everyday wear.' },
-    { name: 'Attar', slug: 'attar', description: 'Traditional non-alcoholic concentrated perfume oils.' },
-    { name: 'Gift Sets', slug: 'gift-sets', description: 'Exquisite curated fragrance bundles for special occasions.' },
+    { name: "Men's", slug: 'mens', description: 'Bold, refined signature fragrances crafted for men.', imageUrl: '/images/col-mens.jpg' },
+    { name: "Women's", slug: 'womens', description: 'Elegant, alluring signature fragrances crafted for women.', imageUrl: '/images/col-womens.jpg' },
+    { name: 'Unisex', slug: 'unisex', description: 'Timeless, versatile fragrances designed for everyone.', imageUrl: '/images/col-unisex.jpg' },
+    { name: 'Gift Sets / Tester Box', slug: 'gift-sets-tester-box', description: 'Curated luxury gift boxes and discovery tester sets.', imageUrl: 'https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&q=80&w=600' },
   ];
 
   const categories = [];
   for (const cat of categoriesData) {
     const createdCat = await prisma.category.upsert({
       where: { slug: cat.slug },
-      update: {},
+      update: cat,
       create: cat,
     });
     categories.push(createdCat);
@@ -59,10 +59,13 @@ async function main() {
   console.log(`Categories created: ${categories.length}`);
 
   // Find category IDs
-  const edpId = categories.find((c) => c.slug === 'eau-de-parfum')?.id!;
-  const edtId = categories.find((c) => c.slug === 'eau-de-toilette')?.id!;
-  const attarId = categories.find((c) => c.slug === 'attar')?.id!;
-  const giftSetId = categories.find((c) => c.slug === 'gift-sets')?.id!;
+  const mensId = categories.find((c) => c.slug === 'mens')?.id!;
+  const womensId = categories.find((c) => c.slug === 'womens')?.id!;
+  const unisexId = categories.find((c) => c.slug === 'unisex')?.id!;
+  const giftSetId = categories.find((c) => c.slug === 'gift-sets-tester-box')?.id!;
+  const edpId = unisexId;
+  const edtId = mensId;
+  const attarId = womensId;
 
   // Create Products
   const productsData = [

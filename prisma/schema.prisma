@@ -70,7 +70,7 @@ model Product {
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
   cartItems      CartItem[]
-  category       Category       @relation(fields: [categoryId], references: [id])
+  category       Category       @relation(fields: [categoryId], references: [id], onDelete: Cascade)
   images         ProductImage[]
 }
 

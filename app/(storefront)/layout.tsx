@@ -7,7 +7,7 @@ export default function StorefrontLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col min-h-screen bg-neutral-50/50">
+    <div className="flex flex-col min-h-screen bg-[#FAF5EF] text-[#1A1613]">
       {/* Dynamic Navigation Header */}
       <SiteHeader />
 
