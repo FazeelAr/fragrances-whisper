@@ -26,8 +26,17 @@ async function saveCartCookie(items: CookieCartItem[]) {
 /**
  * Add a product to the cart (stored in cookie, verified against DB stock).
  */
-export async function addToCart(productId: string, quantity: number) {
-  const parsed = addToCartSchema.safeParse({ productId, quantity });
+export async function addToCart(
+  productId: string,
+  quantity: number,
+  customization?: string
+) {
+  const cleanedCustomization = customization?.trim() || undefined;
+  const parsed = addToCartSchema.safeParse({
+    productId,
+    quantity,
+    customization: cleanedCustomization,
+  });
   if (!parsed.success) {
     return { success: false, error: parsed.error.issues[0].message };
   }
@@ -62,8 +71,15 @@ export async function addToCart(productId: string, quantity: number) {
         };
       }
       items[existingIndex].quantity = newQty;
+      if (cleanedCustomization) {
+        items[existingIndex].customization = cleanedCustomization;
+      }
     } else {
-      items.push({ productId, quantity });
+      items.push({
+        productId,
+        quantity,
+        ...(cleanedCustomization ? { customization: cleanedCustomization } : {}),
+      });
     }
 
     await saveCartCookie(items);

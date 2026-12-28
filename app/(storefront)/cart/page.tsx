@@ -42,6 +42,7 @@ export default async function CartPage() {
                     id: item.id,
                     quantity: item.quantity,
                     priceAtAdd: item.priceAtAdd.toString(),
+                    customization: item.customization,
                     product: {
                       id: item.product.id,
                       name: item.product.name,

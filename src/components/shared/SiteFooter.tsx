@@ -1,85 +1,104 @@
 import Link from "next/link";
-import { STORE_NAME } from "@/src/lib/constants";
-import { getCategories } from "@/src/features/categories/queries";
+import { STORE_NAME, COLLECTION_LINKS, GIFT_SET_LINKS, WHATSAPP_NUMBER, WHATSAPP_DISPLAY, SUPPORT_EMAIL } from "@/src/lib/constants";
+import BrandLogo from "./BrandLogo";
 
-export default async function SiteFooter() {
-  const categories = await getCategories();
+export default function SiteFooter() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="bg-neutral-900 text-neutral-300 border-t border-neutral-800">
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+    <footer id="contact" className="bg-[#14110E] text-[#D8CEC2] border-t border-[#2B241E]">
+      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-10">
           {/* Brand Column */}
           <div className="flex flex-col gap-4">
-            <span className="text-xl font-bold font-serif italic text-white tracking-wide">
-              {STORE_NAME}
-            </span>
-            <p className="text-sm text-neutral-400 font-sans leading-relaxed">
-              Exquisite niche fragrances, traditional attars, and luxury gift sets curated with refinement for the scent connoisseur.
+            <Link href="/">
+              <BrandLogo variant="light" />
+            </Link>
+            <p className="text-sm text-[#A99C8E] font-sans leading-relaxed">
+              Where every fragrance whispers a story. Luxury men&apos;s, women&apos;s, and unisex scents crafted for every mood and every moment.
             </p>
           </div>
 
-          {/* Shop Column */}
+          {/* Collections Column */}
           <div>
-            <h3 className="text-sm font-semibold text-white uppercase tracking-wider mb-4">Shop</h3>
-            <ul className="space-y-2 text-sm text-neutral-400">
+            <h3 className="text-xs font-semibold text-[#FAF5EF] uppercase tracking-[0.18em] mb-4">
+              Our Collections
+            </h3>
+            <ul className="space-y-2.5 text-sm text-[#A99C8E]">
               <li>
-                <Link href="/products" className="hover:text-amber-500 transition-colors">
-                  Shop All Products
+                <Link href="/products" className="hover:text-[#D6B47C] transition-colors">
+                  Shop All
                 </Link>
               </li>
-              {categories.map((category) => (
-                <li key={category.id}>
-                  <Link href={`/categories/${category.slug}`} className="hover:text-amber-500 transition-colors">
-                    {category.name}
+              {COLLECTION_LINKS.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} className="hover:text-[#D6B47C] transition-colors">
+                    {item.label}
                   </Link>
                 </li>
               ))}
+              {GIFT_SET_LINKS.map((item) => (
+                <li key={item.label}>
+                  <Link href={item.href} className="hover:text-[#D6B47C] transition-colors">
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <Link href="/#thirty-ml" className="hover:text-[#D6B47C] transition-colors">
+                  30ml Collection
+                </Link>
+              </li>
             </ul>
           </div>
 
           {/* Customer Care Column */}
           <div>
-            <h3 className="text-sm font-semibold text-white uppercase tracking-wider mb-4">Customer Support</h3>
-            <ul className="space-y-2 text-sm text-neutral-400">
-              <li>
-                <span className="block">Shipping across Pakistan</span>
-              </li>
-              <li>
-                <span className="block">Delivery within 3-5 business days</span>
-              </li>
+            <h3 className="text-xs font-semibold text-[#FAF5EF] uppercase tracking-[0.18em] mb-4">
+              Customer Support
+            </h3>
+            <ul className="space-y-2.5 text-sm text-[#A99C8E]">
+              <li>Free Delivery All Over Pakistan</li>
+              <li>7 Days Money-Back Warranty</li>
+              <li>Delivery within 3–5 business days</li>
               <li>
                 <a
-                  href="https://wa.me/923149448877"
+                  href={`https://wa.me/${WHATSAPP_NUMBER}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-emerald-400 transition-colors"
+                  className="hover:text-[#D6B47C] transition-colors"
                 >
-                  WhatsApp: 0314 9448877
+                  WhatsApp Chat: {WHATSAPP_DISPLAY}
                 </a>
               </li>
               <li>
-                <span className="block">Support: support@fragrancewhisper.com</span>
+                <a
+                  href={`mailto:${SUPPORT_EMAIL}`}
+                  className="hover:text-[#D6B47C] transition-colors"
+                >
+                  Email: {SUPPORT_EMAIL}
+                </a>
               </li>
             </ul>
           </div>
 
           {/* About Column */}
-          <div>
-            <h3 className="text-sm font-semibold text-white uppercase tracking-wider mb-4">About Brand</h3>
-            <p className="text-sm text-neutral-400 leading-relaxed">
-              Based in Pakistan, Fragrance Whisper combines traditional oriental perfumery notes with modern niche composition.
+          <div id="about">
+            <h3 className="text-xs font-semibold text-[#FAF5EF] uppercase tracking-[0.18em] mb-4">
+              About Us
+            </h3>
+            <p className="text-sm text-[#A99C8E] leading-relaxed">
+              Based in Pakistan, {STORE_NAME} brings together refined men&apos;s, women&apos;s, and unisex fragrances made with 100% original notes and premium packaging.
             </p>
           </div>
         </div>
 
         {/* Footer Bottom */}
-        <div className="mt-12 border-t border-neutral-800 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-neutral-500">
+        <div className="mt-12 border-t border-[#2B241E] pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-[#7D7063]">
           <p>© {currentYear} {STORE_NAME}. All rights reserved.</p>
-          <div className="flex gap-4">
-            <span className="hover:text-neutral-300">Privacy Policy</span>
-            <span className="hover:text-neutral-300">Terms of Service</span>
+          <div className="flex gap-5">
+            <span className="hover:text-[#D8CEC2] transition-colors">Privacy Policy</span>
+            <span className="hover:text-[#D8CEC2] transition-colors">Terms of Service</span>
           </div>
         </div>
       </div>

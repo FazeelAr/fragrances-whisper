@@ -1,9 +1,22 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { db } from "@/src/lib/db";
 import { requireAdmin } from "@/src/features/auth/guards";
-import { categorySchema, updateCategorySchema, type CategoryInput, type UpdateCategoryInput } from "./schema";
+import {
+  categorySchema,
+  updateCategorySchema,
+  type CategoryInput,
+  type UpdateCategoryInput,
+} from "./schema";
+
+function revalidateCategories() {
+  revalidateTag("categories", "max");
+  revalidatePath("/admin/categories");
+  revalidatePath("/admin/products");
+  revalidatePath("/products");
+  revalidatePath("/");
+}
 
 export async function createCategory(data: CategoryInput) {
   try {
@@ -24,8 +37,7 @@ export async function createCategory(data: CategoryInput) {
       data: { name, slug, description, imageUrl: imageUrl || null },
     });
 
-    revalidatePath("/admin/categories");
-    revalidatePath("/");
+    revalidateCategories();
     return { success: true, data: category };
   } catch (e: any) {
     if (e.message?.includes("Unauthorized")) return { success: false, error: e.message };
@@ -50,8 +62,7 @@ export async function updateCategory(id: string, data: UpdateCategoryInput) {
       },
     });
 
-    revalidatePath("/admin/categories");
-    revalidatePath("/");
+    revalidateCategories();
     return { success: true, data: category };
   } catch (e: any) {
     if (e.message?.includes("Unauthorized")) return { success: false, error: e.message };
@@ -64,19 +75,10 @@ export async function deleteCategory(id: string) {
   try {
     await requireAdmin();
 
-    // Check for products in this category
-    const productCount = await db.product.count({ where: { categoryId: id } });
-    if (productCount > 0) {
-      return {
-        success: false,
-        error: `Cannot delete category: it has ${productCount} product(s) associated with it.`,
-      };
-    }
-
+    // Cascade delete handles associated products, images, and cart items
     await db.category.delete({ where: { id } });
 
-    revalidatePath("/admin/categories");
-    revalidatePath("/");
+    revalidateCategories();
     return { success: true };
   } catch (e: any) {
     if (e.message?.includes("Unauthorized")) return { success: false, error: e.message };

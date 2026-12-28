@@ -26,7 +26,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
     categorySlug: resolvedParams.category,
     gender: resolvedParams.gender as "MALE" | "FEMALE" | "UNISEX" | undefined,
     search: resolvedParams.search,
-    sort: resolvedParams.sort as "price_asc" | "price_desc" | "newest" | "featured" | undefined,
+    sort: resolvedParams.sort as "price_asc" | "price_desc" | "newest" | "featured" | "best_seller" | undefined,
     page: resolvedParams.page ? parseInt(resolvedParams.page, 10) : 1,
   };
 

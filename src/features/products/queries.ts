@@ -27,7 +27,7 @@ export async function getProducts(filters: ProductFilter = { page: 1 }) {
   const orderBy: Prisma.ProductOrderByWithRelationInput =
     sort === "price_asc" ? { price: "asc" }
     : sort === "price_desc" ? { price: "desc" }
-    : sort === "featured" ? { isFeatured: "desc" }
+    : sort === "featured" || sort === "best_seller" ? { isFeatured: "desc" }
     : { createdAt: "desc" };
 
   const currentPage = page ?? 1;

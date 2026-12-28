@@ -32,6 +32,13 @@ export const getCategoryBySlug = cache(async (slug: string) => {
   });
 });
 
+export async function getAdminCategories() {
+  return db.category.findMany({
+    orderBy: { name: "asc" },
+    include: { _count: { select: { products: true } } },
+  });
+}
+
 export const getCategoryById = cache(async (id: string) => {
   return db.category.findUnique({ where: { id } });
 });

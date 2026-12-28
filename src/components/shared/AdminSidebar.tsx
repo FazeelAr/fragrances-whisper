@@ -3,9 +3,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Package, Tags, ShoppingBag, Users, ArrowLeft, LogOut, Sparkles, Menu, X } from "lucide-react";
-import { STORE_NAME } from "@/src/lib/constants";
+import { LayoutDashboard, Package, Tags, ShoppingBag, ArrowLeft, LogOut, Menu, X } from "lucide-react";
 import { signOut } from "next-auth/react";
+import BrandLogo from "./BrandLogo";
 
 export default function AdminSidebar() {
   const pathname = usePathname();
@@ -23,8 +23,8 @@ export default function AdminSidebar() {
       {/* Mobile Toggle Header (visible only on mobile) */}
       <div className="md:hidden flex items-center justify-between bg-stone-900 px-4 py-3 text-stone-300">
         <Link href="/admin" className="flex items-center gap-2 text-white font-bold">
-          <Sparkles className="h-5 w-5 text-amber-500" />
-          <span className="font-serif italic tracking-wide">{STORE_NAME} Admin</span>
+          <BrandLogo variant="light" compact />
+          <span className="font-serif tracking-wide text-sm">Admin</span>
         </Link>
         <button onClick={() => setIsOpen(true)} className="p-2 text-stone-300 hover:text-white">
           <Menu className="h-6 w-6" />
@@ -44,10 +44,9 @@ export default function AdminSidebar() {
       >
         {/* Sidebar Header */}
         <div className="flex h-16 items-center justify-between px-6 border-b border-stone-800">
-          <Link href="/admin" className="flex items-center gap-2 text-white font-bold">
-            <Sparkles className="h-5 w-5 text-amber-500" />
-            <span className="font-serif italic tracking-wide hidden md:block">Admin</span>
-            <span className="font-serif italic tracking-wide md:hidden">{STORE_NAME} Admin</span>
+          <Link href="/admin" className="flex items-center gap-2.5 text-white font-bold">
+            <BrandLogo variant="light" compact />
+            <span className="font-serif tracking-wide text-sm">Admin Panel</span>
           </Link>
           <button onClick={() => setIsOpen(false)} className="md:hidden p-2 text-stone-400 hover:text-white">
             <X className="h-5 w-5" />

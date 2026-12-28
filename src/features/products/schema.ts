@@ -38,7 +38,7 @@ export const productFilterSchema = z.object({
   maxPrice: z.coerce.number().optional(),
   inStockOnly: z.boolean().optional(),
   search: z.string().optional(),
-  sort: z.enum(["price_asc", "price_desc", "newest", "featured"]).optional(),
+  sort: z.enum(["price_asc", "price_desc", "newest", "featured", "best_seller"]).optional(),
   page: z.coerce.number().int().min(1).default(1),
 });
 
