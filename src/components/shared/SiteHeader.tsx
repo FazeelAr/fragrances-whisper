@@ -17,7 +17,7 @@ export default async function SiteHeader() {
       <AnnouncementBar />
 
       {/* Main Navigation Bar */}
-      <div className="border-b border-[#E8DDD0] bg-[#FAF5EF]/95 backdrop-blur-md">
+      <div className="border-b border-[#DCD6C9] bg-[#ECE9E2]/95 backdrop-blur-md">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex h-[70px] items-center justify-between gap-4">
             {/* Logo & Mobile Menu Trigger */}

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { db } from "@/src/lib/db";
+import { getHomepageData } from "@/src/features/products/queries";
 import BestSellersCarousel, {
   type CarouselProduct,
 } from "@/src/features/products/components/BestSellersCarousel";
@@ -18,32 +18,25 @@ import {
   Droplets,
 } from "lucide-react";
 
-export const revalidate = 3600;
+export const revalidate = 300;
 
 export default async function Homepage() {
   let allProductsData: any[] = [];
   let thirtyMlProductsData: any[] = [];
+  let dbCategories: any[] = [];
 
   try {
-    const [featured, thirtyMl] = await Promise.all([
-      db.product.findMany({
-        where: { isPublished: true },
-        include: { images: true },
-        orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
-        take: 10,
-      }),
-      db.product.findMany({
-        where: { isPublished: true, volumeMl: 30 },
-        include: { images: true },
-        orderBy: { createdAt: "desc" },
-        take: 8,
-      }),
-    ]);
-    allProductsData = featured;
-    thirtyMlProductsData = thirtyMl;
+    const data = await getHomepageData();
+    allProductsData = data.featured;
+    thirtyMlProductsData = data.thirtyMl;
+    dbCategories = data.categories;
   } catch (error) {
     console.error("Homepage database fetch error:", error);
   }
+
+  const categoryImageBySlug = new Map(
+    dbCategories.map((c) => [c.slug, c.imageUrl as string | null])
+  );
 
   const serializeProduct = (product: any): CarouselProduct => ({
     id: product.id,
@@ -70,19 +63,19 @@ export default async function Homepage() {
       title: "Men's",
       subtitle: "Fragrances",
       href: "/products?gender=MALE",
-      image: "/images/col-mens.jpg",
+      image: categoryImageBySlug.get("mens") || "/images/col-mens.jpg",
     },
     {
       title: "Women's",
       subtitle: "Fragrances",
       href: "/products?gender=FEMALE",
-      image: "/images/col-womens.jpg",
+      image: categoryImageBySlug.get("womens") || "/images/col-womens.jpg",
     },
     {
       title: "Unisex",
       subtitle: "Fragrances",
       href: "/products?gender=UNISEX",
-      image: "/images/col-unisex.jpg",
+      image: categoryImageBySlug.get("unisex") || "/images/col-unisex.jpg",
     },
     {
       title: "Premium",
@@ -94,7 +87,9 @@ export default async function Homepage() {
       title: "Gift Sets",
       subtitle: "/ Tester Box",
       href: "/categories/gift-sets-tester-box",
-      image: "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&q=80&w=600",
+      image:
+        categoryImageBySlug.get("gift-sets-tester-box") ||
+        "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&q=80&w=600",
     },
   ];
 

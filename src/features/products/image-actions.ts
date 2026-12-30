@@ -3,7 +3,7 @@
 import { db } from "@/src/lib/db";
 import { requireAdmin } from "@/src/features/auth/guards";
 import { uploadProductImage, deleteProductImage } from "@/src/lib/cloudinary";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 
 export async function addProductImage(
   productId: string,
@@ -37,12 +37,16 @@ export async function addProductImage(
       data: { productId, url, altText, isPrimary: isPrimary ?? false, position: nextPosition },
     });
 
+    revalidateTag("products", "max");
     revalidatePath(`/admin/products/${productId}/edit`);
+    revalidatePath(`/products/${product.slug}`);
+    revalidatePath("/products");
+    revalidatePath("/");
     return { success: true, data: image };
   } catch (e: any) {
     if (e.message?.includes("Unauthorized")) return { success: false, error: e.message };
     console.error("addProductImage error:", e);
-    return { success: false, error: "Failed to upload image." };
+    return { success: false, error: e?.message || "Failed to upload image." };
   }
 }
 
@@ -79,7 +83,10 @@ export async function deleteProductImageAction(imageId: string) {
       }
     }
 
+    revalidateTag("products", "max");
     revalidatePath(`/admin/products/${image.productId}/edit`);
+    revalidatePath("/products");
+    revalidatePath("/");
     return { success: true };
   } catch (e: any) {
     if (e.message?.includes("Unauthorized")) return { success: false, error: e.message };
@@ -95,7 +102,10 @@ export async function setPrimaryImage(imageId: string, productId: string) {
     await db.productImage.updateMany({ where: { productId }, data: { isPrimary: false } });
     await db.productImage.update({ where: { id: imageId }, data: { isPrimary: true } });
 
+    revalidateTag("products", "max");
     revalidatePath(`/admin/products/${productId}/edit`);
+    revalidatePath("/products");
+    revalidatePath("/");
     return { success: true };
   } catch (e: any) {
     if (e.message?.includes("Unauthorized")) return { success: false, error: e.message };

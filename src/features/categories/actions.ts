@@ -3,6 +3,7 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import { db } from "@/src/lib/db";
 import { requireAdmin } from "@/src/features/auth/guards";
+import { uploadCategoryImage } from "@/src/lib/cloudinary";
 import {
   categorySchema,
   updateCategorySchema,
@@ -33,8 +34,14 @@ export async function createCategory(data: CategoryInput) {
       return { success: false, error: "A category with this slug already exists." };
     }
 
+    let finalImageUrl: string | null = imageUrl || null;
+    if (finalImageUrl && finalImageUrl.startsWith("data:image/")) {
+      const uploaded = await uploadCategoryImage(finalImageUrl, slug);
+      finalImageUrl = uploaded.url;
+    }
+
     const category = await db.category.create({
-      data: { name, slug, description, imageUrl: imageUrl || null },
+      data: { name, slug, description: description || null, imageUrl: finalImageUrl },
     });
 
     revalidateCategories();
@@ -54,15 +61,38 @@ export async function updateCategory(id: string, data: UpdateCategoryInput) {
       return { success: false, error: parsed.error.issues[0].message };
     }
 
+    const existing = await db.category.findUnique({ where: { id } });
+    if (!existing) {
+      return { success: false, error: "Category not found." };
+    }
+
+    let finalImageUrl: string | null | undefined = undefined;
+    if (parsed.data.imageUrl !== undefined) {
+      if (parsed.data.imageUrl && parsed.data.imageUrl.startsWith("data:image/")) {
+        const uploaded = await uploadCategoryImage(
+          parsed.data.imageUrl,
+          parsed.data.slug || existing.slug
+        );
+        finalImageUrl = uploaded.url;
+      } else {
+        finalImageUrl = parsed.data.imageUrl || null;
+      }
+    }
+
     const category = await db.category.update({
       where: { id },
       data: {
-        ...parsed.data,
-        imageUrl: parsed.data.imageUrl || null,
+        ...(parsed.data.name !== undefined && { name: parsed.data.name }),
+        ...(parsed.data.slug !== undefined && { slug: parsed.data.slug }),
+        ...(parsed.data.description !== undefined && {
+          description: parsed.data.description || null,
+        }),
+        ...(finalImageUrl !== undefined && { imageUrl: finalImageUrl }),
       },
     });
 
     revalidateCategories();
+    revalidatePath(`/categories/${category.slug}`);
     return { success: true, data: category };
   } catch (e: any) {
     if (e.message?.includes("Unauthorized")) return { success: false, error: e.message };

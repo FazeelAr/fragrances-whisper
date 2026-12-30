@@ -9,7 +9,7 @@ import { checkoutSchema, type CheckoutInput } from "./schema";
 import { generateOrderNumber } from "@/src/lib/utils";
 import { initiatePayfastPayment } from "@/src/features/payments/payfast/client";
 import { uploadPaymentReceipt } from "@/src/lib/cloudinary";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 
 export async function placeOrder(data: CheckoutInput) {
   const parsed = checkoutSchema.safeParse(data);
@@ -123,6 +123,7 @@ export async function placeOrder(data: CheckoutInput) {
     // Clear the cart cookie
     await clearCart();
 
+    revalidateTag("products", "max");
     revalidatePath("/cart");
     revalidatePath("/admin/products");
 
