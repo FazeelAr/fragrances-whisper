@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { updateProduct } from "@/src/features/products/actions";
 import { slugify } from "@/src/lib/utils";
+import { compressImageFile } from "@/src/lib/compress-image";
 import { Loader2, ArrowLeft, Trash2, Star } from "lucide-react";
 import Link from "next/link";
 import { deleteProductImageAction, setPrimaryImage, addProductImage } from "@/src/features/products/image-actions";
@@ -119,24 +120,43 @@ export default function EditProductForm({ product, categories }: { product: Prod
 
     setIsUploading(true);
     setError(null);
+    setSuccess(null);
 
-    for (const file of files) {
-      const reader = new FileReader();
-      reader.onloadend = async () => {
-        const base64String = reader.result as string;
-        const result = await addProductImage(product.id, base64String, file.name, images.length === 0);
+    try {
+      let currentCount = images.length;
+      const uploaded: ProductImage[] = [];
+
+      for (const file of files) {
+        const compressed = await compressImageFile(file);
+        const result = await addProductImage(
+          product.id,
+          compressed,
+          file.name,
+          currentCount === 0
+        );
         if (result.success && result.data) {
-          setImages((prev) => [...prev, result.data as ProductImage]);
+          uploaded.push(result.data as ProductImage);
+          currentCount += 1;
         } else {
-          setError(result.error || "Failed to upload image.");
+          setError(result.error || `Failed to upload "${file.name}".`);
         }
-      };
-      reader.readAsDataURL(file);
+      }
+
+      if (uploaded.length > 0) {
+        setImages((prev) => [...prev, ...uploaded]);
+        setSuccess(
+          uploaded.length === 1
+            ? "Image uploaded successfully!"
+            : `${uploaded.length} images uploaded successfully!`
+        );
+        router.refresh();
+      }
+    } catch (err: any) {
+      setError(err?.message || "Failed to upload image.");
+    } finally {
+      e.target.value = "";
+      setIsUploading(false);
     }
-    
-    // Reset input
-    e.target.value = "";
-    setIsUploading(false);
   };
 
   return (

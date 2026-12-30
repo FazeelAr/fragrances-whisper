@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createProduct } from "@/src/features/products/actions";
 import { slugify } from "@/src/lib/utils";
+import { compressImageFile } from "@/src/lib/compress-image";
 import { Loader2, ArrowLeft, Trash2 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -28,19 +29,21 @@ export default function NewProductForm({ categories }: { categories: Category[] 
     setSlug(slugify(val));
   };
 
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
     if (files.length === 0) return;
 
-    files.forEach((file) => {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        const base64String = reader.result as string;
-        setImages((prev) => [...prev, base64String]);
-        setImagePreviews((prev) => [...prev, base64String]);
-      };
-      reader.readAsDataURL(file);
-    });
+    setError(null);
+    for (const file of files) {
+      try {
+        const compressed = await compressImageFile(file);
+        setImages((prev) => [...prev, compressed]);
+        setImagePreviews((prev) => [...prev, compressed]);
+      } catch {
+        setError(`Could not read "${file.name}". Please try another image.`);
+      }
+    }
+    e.target.value = "";
   };
 
   const removeImage = (index: number) => {

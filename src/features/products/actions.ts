@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { db } from "@/src/lib/db";
 import { requireAdmin } from "@/src/features/auth/guards";
 import { productSchema, updateProductSchema, type ProductInput, type UpdateProductInput } from "./schema";
@@ -77,6 +77,7 @@ export async function createProduct(data: ProductInput) {
       );
     }
 
+    revalidateTag("products", "max");
     revalidatePath("/admin/products");
     revalidatePath("/products");
     revalidatePath("/");
@@ -118,6 +119,7 @@ export async function updateProduct(id: string, data: UpdateProductInput) {
       data: updateData,
     });
 
+    revalidateTag("products", "max");
     revalidatePath("/admin/products");
     revalidatePath(`/products/${product.slug}`);
     revalidatePath("/products");
@@ -147,6 +149,7 @@ export async function updateProductPrice(id: string, price: number) {
       data: { price: new Prisma.Decimal(price) },
     });
 
+    revalidateTag("products", "max");
     revalidatePath("/admin/products");
     revalidatePath(`/products/${product.slug}`);
     return {
@@ -175,6 +178,7 @@ export async function togglePublishProduct(id: string) {
       data: { isPublished: !product.isPublished },
     });
 
+    revalidateTag("products", "max");
     revalidatePath("/admin/products");
     revalidatePath(`/products/${product.slug}`);
     revalidatePath("/products");
@@ -215,6 +219,7 @@ export async function deleteProduct(id: string) {
     }
 
     await db.product.delete({ where: { id } });
+    revalidateTag("products", "max");
     revalidatePath("/admin/products");
     revalidatePath("/products");
     revalidatePath("/");

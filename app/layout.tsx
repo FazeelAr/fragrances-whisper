@@ -26,6 +26,9 @@ const alexBrush = Alex_Brush({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_APP_URL || "https://fragrances-whisper.vercel.app"
+  ),
   title: "Fragrances Whisper | Luxury Perfumes",
   description: "Discover our luxurious collection of signature men's, women's, and unisex scents crafted for every mood, every moment.",
   icons: {
